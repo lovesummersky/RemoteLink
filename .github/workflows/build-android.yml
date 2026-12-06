@@ -32,13 +32,16 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Sign APK (if keystore secret configured)
-        if: ${{ secrets.SIGNING_KEYSTORE_B64 != '' }}
         working-directory: android
         env:
           KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
           STORE_PASS: ${{ secrets.SIGNING_STORE_PASS }}
           KEY_PASS: ${{ secrets.SIGNING_KEY_PASS }}
         run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "No signing keystore secret configured; keeping unsigned APK."
+            exit 0
+          fi
           echo "$KEYSTORE_B64" | base64 -d > release.jks
           BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
           APK=app/build/outputs/apk/release/app-release-unsigned.apk
