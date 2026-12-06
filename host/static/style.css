@@ -38,6 +38,9 @@
 }
 
 * { box-sizing: border-box; }
+/* `hidden` 必须真正隐藏元素：某些组件（如 .qr-placeholder）带 display:flex，
+   会覆盖 UA 默认的 [hidden]{display:none}，导致占位符残留、二维码被挤到容器外裁切 */
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
