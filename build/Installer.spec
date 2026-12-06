@@ -40,7 +40,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name="RemoteLink-一键安装",
+    name="RemoteLink-Setup",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

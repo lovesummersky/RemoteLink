@@ -48,9 +48,9 @@ echo [4/4] 完成！
 echo.
 echo 可执行文件位置：
 echo   dist\RemoteLink.exe          - 主程序（单独使用）
-echo   dist\RemoteLink-一键安装.exe  - 一键安装器（自动装 RustDesk + Tailscale 并启动）
+echo   dist\RemoteLink-Setup.exe  - 一键安装器（自动装 RustDesk + Tailscale 并启动）
 echo.
-echo 双击"一键安装.exe"即可装好全部组件，无需安装 Python。
+echo 双击"RemoteLink-Setup.exe"即可装好全部组件，无需安装 Python。
 echo.
 explorer dist
 pause
