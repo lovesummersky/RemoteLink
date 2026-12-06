@@ -4,12 +4,36 @@
 
 ---
 
+## 🚀 全新：一键安装器（一个 exe 装好三件套）
+
+**`RemoteLink-Setup.exe`**（29 MB）——双击这一个文件，自动依次静默安装 **RustDesk + Tailscale**，再把内嵌的 RemoteLink 主程序释放并启动。你只用装一次、桌面只有一个入口。
+
+- 已安装的组件会自动跳过，不重复装
+- 优先用 winget 静默安装，失败时自动改用官方在线安装包
+- 建议右键「以管理员身份运行」
+- 主程序 exe 已内嵌在安装包里，无需另外下载
+
+> 为什么不是"三合一单二进制"？RustDesk 和 Tailscale 各自带系统服务与内核虚拟网卡驱动（Tailscale 的 `100.x` 网卡），必须作为独立组件安装——强行合并会导致驱动签名失效、连不上网。一键安装器是能做到的最简形态：**装一次、开一个窗口、用到全部功能**。
+
+### 📱 手机端怎么装（重点）
+
+手机是**控制方**，不需要被控端那些服务，所以更简单：
+
+| 方案 | 手机装几个 App | 说明 |
+|---|---|---|
+| **极简（推荐先试）** | 只装 **1 个 RustDesk** | 电脑端 Tailscale 在线即可，手机 RustDesk 扫「直连码」连接，会自动走 P2P。**手机不需要装 Tailscale** |
+| 一体化 App | 1 个（RemoteLink APK）| 内嵌扫码+深链跳转，需配合已装的 RustDesk；见 `RemoteLink-signed.apk` |
+| PWA | 0 个（免安装）| 浏览器打开 `http://<电脑IP>:8765/app` → 添加到主屏幕 |
+
+> 注意：二维码默认「直连码」=`rustdesk://ID?password=xxx`，用手机相机/微信/RustDesk 扫都能唤起连接；需要配套 App 时才切到「万能码」。
+
 ## 📦 打包交付（单文件 EXE + 手机 App）
 
-本项目提供三种现成的交付形态，**无需自己配环境**：
+本项目提供以下现成的交付形态，**无需自己配环境**：
 
 | 交付物 | 位置 | 说明 |
 |---|---|---|
+| 🖥️ **一键安装器** | `RemoteLink-Setup.exe`（29 MB）| 双击装好 RustDesk + Tailscale + 主程序 |
 | 🖥️ Windows 单文件 EXE | `build/build.bat` 一键生成 `dist/RemoteLink.exe` | 双击即用，无需装 Python |
 | 📱 Android APK | `android/` 工程 → `assembleRelease` | 内嵌手机端 App，扫码/深链一键连接 |
 | 📲 手机 PWA（跨 Android/iOS） | 浏览器打开 `http://<电脑IP>:8765/app` → 添加到主屏幕 | 免安装、免审核、随时更新 |
