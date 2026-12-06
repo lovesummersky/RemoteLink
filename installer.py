@@ -203,7 +203,7 @@ class InstallerApp:
     def __init__(self, root: tk.Tk):
         self.root = root
         root.title("RemoteLink 一键安装")
-        root.geometry("560x420")
+        root.geometry("560x470")
         root.resizable(False, False)
         try:
             root.iconbitmap(default="")
@@ -235,7 +235,7 @@ class InstallerApp:
 
         log_frame = ttk.LabelFrame(frm, text="安装日志", padding=6)
         log_frame.pack(fill=tk.BOTH, expand=True)
-        self.logbox = tk.Text(log_frame, height=12, wrap="word", font=("Consolas", 9))
+        self.logbox = tk.Text(log_frame, height=8, wrap="word", font=("Consolas", 9))
         self.logbox.pack(fill=tk.BOTH, expand=True, side="left")
         sb = ttk.Scrollbar(log_frame, command=self.logbox.yview)
         sb.pack(side="right", fill="y")
