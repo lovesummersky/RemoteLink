@@ -78,7 +78,8 @@ def create_app(config: Config | None = None) -> Flask:
                 "direct": bundle.direct,
                 "config": bundle.config,
                 "universal": bundle.universal,
-                "qr": bundle.qr_data_uri,
+                "qr": bundle.qr_data_uri,                       # 默认：直连码（手机扫码唤起 RustDesk）
+                "qr_universal": bundle.qr_universal_data_uri,   # 万能码（配套 RemoteLink App 专用）
                 "payload": bundle.payload,
                 "id": rid,
             },

@@ -22,7 +22,8 @@ class LinkBundle:
     direct: str
     config: str
     universal: str
-    qr_data_uri: str
+    qr_data_uri: str            # 直连码：rustdesk://ID?password=xxx（任意扫码工具可唤起 RustDesk）
+    qr_universal_data_uri: str  # 万能码：remotelink://p/...（配套 App 专用）
     payload: Dict[str, Any]
 
 
@@ -76,7 +77,8 @@ class LinkBuilder:
             direct=direct,
             config=config_link,
             universal=universal,
-            qr_data_uri=qr_data_uri(universal),
+            qr_data_uri=qr_data_uri(direct),
+            qr_universal_data_uri=qr_data_uri(universal),
             payload=payload,
         )
 

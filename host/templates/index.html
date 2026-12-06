@@ -98,12 +98,19 @@
       </div>
 
       <div class="link-content">
-        <div class="qr-wrap" id="qr-wrap">
-          <div class="qr-placeholder" id="qr-placeholder">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/></svg>
-            <span>等待生成</span>
+        <div class="qr-column">
+          <div class="qr-wrap" id="qr-wrap">
+            <div class="qr-placeholder" id="qr-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/></svg>
+              <span>等待生成</span>
+            </div>
+            <img id="qr-img" alt="连接二维码" hidden>
           </div>
-          <img id="qr-img" alt="连接二维码" hidden>
+          <div class="qr-switch" id="qr-switch" role="tablist" aria-label="二维码类型">
+            <button type="button" class="qr-switch-btn active" data-qr="direct" role="tab" aria-selected="true">直连码</button>
+            <button type="button" class="qr-switch-btn" data-qr="universal" role="tab" aria-selected="false">万能码</button>
+          </div>
+          <p class="qr-tip" id="qr-tip">手机装好 RustDesk 后，直接扫码即可连接</p>
         </div>
         <div class="link-details">
           <div class="field">

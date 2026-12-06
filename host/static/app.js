@@ -97,13 +97,32 @@
   }
 
   /* ---------- links ---------- */
+  let qrCache = { direct: '', universal: '' };
+  let qrMode = 'direct';
+
+  function applyQrMode() {
+    const src = qrMode === 'universal' ? qrCache.universal : qrCache.direct;
+    if (!src) return;
+    $('qr-img').src = src;
+    $('qr-tip').textContent = qrMode === 'universal'
+      ? '万能码：先用配套 RemoteLink App 扫码导入连接信息'
+      : '手机装好 RustDesk 后，直接扫码即可连接';
+    document.querySelectorAll('.qr-switch-btn').forEach(b => {
+      const on = b.dataset.qr === qrMode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+  }
+
   async function generateLink() {
     try {
       const data = await api('/api/link', { method: 'POST', body: {} });
       $('link-direct').value = data.direct;
       $('link-config').value = data.config;
       $('link-password').value = data.password || data.payload.pwd;
-      $('qr-img').src = data.qr;
+      qrCache.direct = data.qr;
+      qrCache.universal = data.qr_universal || data.qr;
+      applyQrMode();
       $('qr-img').hidden = false;
       $('qr-placeholder').hidden = true;
       $('link-hint').textContent = '密钥已就绪 · 手机扫码或复制链接即可连接';
@@ -112,6 +131,10 @@
       toast(err.message, 'error');
     }
   }
+
+  document.querySelectorAll('.qr-switch-btn').forEach(b => {
+    b.addEventListener('click', () => { qrMode = b.dataset.qr; applyQrMode(); });
+  });
 
   async function rotatePassword() {
     try {
