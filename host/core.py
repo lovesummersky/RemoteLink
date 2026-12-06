@@ -10,6 +10,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .config import Config
+from .detect import (
+    extract_id,
+    find_rustdesk,
+    rustdesk_config_candidates,
+)
 from .utils import (
     IS_MACOS,
     IS_WINDOWS,
@@ -41,24 +46,39 @@ class RemoteLinkCore:
     # ------------------------------------------------------------------ RustDesk
     def rustdesk_path(self) -> Optional[str]:
         configured = self.config.get("rustdesk", "exe_path", default="")
-        if configured and Path(configured).exists():
-            return configured
-        return which("rustdesk")
+        exe, diag = find_rustdesk(configured)
+        if exe:
+            # Cache the detected path so future calls are instant.
+            self.config.set("rustdesk", "exe_path", value=exe)
+            self.config.save()
+        self._last_detect = diag
+        return exe
+
+    def detect_diagnostics(self) -> Dict[str, Any]:
+        """Expose full detection trace for troubleshooting UI."""
+        configured = self.config.get("rustdesk", "exe_path", default="")
+        exe, diag = find_rustdesk(configured)
+        diag["resolved"] = exe or ""
+        return diag
 
     def rustdesk_status(self) -> ServiceStatus:
         exe = self.rustdesk_path()
         if not exe:
-            return ServiceStatus("RustDesk", False, "未找到 RustDesk，请先安装")
-        rc, out, err = run_command([exe, "--get-id"], timeout=10)
-        rid = out.strip().splitlines()[-1].strip() if out.strip() else ""
-        if rc != 0 or not valid_id(rid):
-            # Fall back to reading the ID from the config file.
+            checked = getattr(self, "_last_detect", {}).get("checked", [])
+            return ServiceStatus(
+                "RustDesk", False, "未找到 RustDesk，请先安装（可在设置里手动指定路径）",
+                {"checked_count": len(checked)},
+            )
+
+        rc, out, err = run_command([exe, "--get-id"], timeout=12)
+        rid = extract_id(out) or extract_id(err)
+        if not valid_id(rid):
             rid = self._read_id_from_config() or rid
         if not valid_id(rid):
             return ServiceStatus(
                 "RustDesk",
                 False,
-                "RustDesk 已安装但无法读取 ID，请先启动一次 RustDesk",
+                "已找到 RustDesk 但读不到 ID，请先启动一次 RustDesk 并登录",
                 {"exe": exe, "raw": (out + err).strip()[:200]},
             )
         self.config.set("rustdesk", "id", value=rid)
@@ -74,11 +94,7 @@ class RemoteLinkCore:
         return Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "RustDesk"
 
     def _read_id_from_config(self) -> str:
-        directory = self._rustdesk_config_dir()
-        if not directory or not directory.exists():
-            return ""
-        for filename in ("RustDesk.toml", "rustdesk.toml"):
-            path = directory / filename
+        for path in rustdesk_config_candidates():
             if not path.exists():
                 continue
             try:

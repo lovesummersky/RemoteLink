@@ -63,6 +63,7 @@
           <div class="kv"><span>设备 ID</span><b id="rd-id">—</b></div>
           <div class="kv"><span>状态</span><b id="rd-msg">检测中…</b></div>
         </div>
+        <button class="btn btn-outline btn-sm" id="btn-detect">🔍 诊断检测问题</button>
       </article>
 
       <article class="card status-card" id="card-tailscale">
@@ -189,6 +190,32 @@
       <div class="modal-foot">
         <button class="btn btn-outline" id="btn-apply-config">应用到 RustDesk</button>
         <button class="btn btn-primary" id="btn-save-config">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagnostics modal -->
+  <div class="modal" id="detect-modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2>RustDesk 检测诊断</h2>
+        <button class="icon-btn" data-close aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="detect-summary"></div>
+        <h4>找到的候选程序</h4>
+        <div id="detect-candidates" class="detect-list"></div>
+        <h4>手动指定路径</h4>
+        <p style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin:0 0 10px">
+          若自动检测失败，可粘贴 rustdesk.exe 的完整路径（如 <code>D:\软件\RustDesk\rustdesk.exe</code>）后保存。
+        </p>
+        <div class="copy-row">
+          <input type="text" id="detect-manual" placeholder="C:\Program Files\RustDesk\rustdesk.exe">
+          <button class="btn-copy" id="btn-detect-save">保存</button>
+        </div>
+        <h4>检测轨迹 <small style="font-weight:400;opacity:.7">（共 <span id="detect-count">0</span> 项）</small></h4>
+        <div id="detect-trace" class="detect-trace"></div>
       </div>
     </div>
   </div>

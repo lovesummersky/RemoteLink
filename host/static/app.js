@@ -150,6 +150,51 @@
     finally { btn.disabled = false; }
   });
 
+  /* ---------- rustdesk detection diagnostics ---------- */
+  const detectModal = $('detect-modal');
+  async function openDetect() {
+    detectModal.hidden = false;
+    $('detect-summary').innerHTML = '<div class="detect-summary-ok">检测中…</div>';
+    $('detect-candidates').innerHTML = '';
+    $('detect-trace').innerHTML = '';
+    try {
+      const d = await api('/api/detect');
+      const found = d.resolved || (d.candidates_found && d.candidates_found[0]);
+      if (found) {
+        $('detect-summary').innerHTML =
+          `<div class="detect-summary-ok">✓ 已找到 RustDesk</div>`;
+        $('detect-candidates').innerHTML = (d.candidates_found || [found]).map(p =>
+          `<div class="detect-item"><code>${escapeHtml(p)}</code><span class="tag">${escapeHtml(d.found_via || 'found')}</span></div>`
+        ).join('');
+        $('detect-manual').value = found;
+      } else {
+        $('detect-summary').innerHTML =
+          '<div class="detect-summary-bad">✗ 未找到 RustDesk，请检查是否已安装，或在下方手动指定路径</div>';
+        $('detect-candidates').innerHTML = '<div class="detect-empty">没有在任何位置找到 rustdesk 可执行文件</div>';
+      }
+      const trace = d.checked || [];
+      $('detect-count').textContent = trace.length;
+      $('detect-trace').innerHTML = trace.map(t =>
+        `<div><span class="src">[${escapeHtml(t.source)}]</span> ${escapeHtml(t.path)}</div>`
+      ).join('') || '<div>（无记录）</div>';
+    } catch (err) {
+      $('detect-summary').innerHTML = `<div class="detect-summary-bad">检测失败：${escapeHtml(err.message)}</div>`;
+    }
+  }
+  $('btn-detect').addEventListener('click', openDetect);
+  detectModal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', () => { detectModal.hidden = true; }));
+  $('btn-detect-save').addEventListener('click', async () => {
+    const path = $('detect-manual').value.trim();
+    if (!path) { toast('请输入路径', 'error'); return; }
+    try {
+      await api('/api/config', { method: 'POST', body: { rustdesk: { exe_path: path } } });
+      toast('路径已保存，正在重新检测…', 'success');
+      await api('/api/rustdesk/start', { method: 'POST', body: {} }).catch(() => {});
+      await openDetect();
+      await refreshStatus();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
   /* ---------- settings ---------- */
   const modal = $('settings-modal');
   $('btn-settings').addEventListener('click', async () => {

@@ -56,6 +56,11 @@ def create_app(config: Config | None = None) -> Flask:
     def api_status():
         return jsonify({"ok": True, "data": core.snapshot()})
 
+    @app.route("/api/detect")
+    def api_detect():
+        """Detailed RustDesk detection trace for troubleshooting."""
+        return jsonify({"ok": True, "data": core.detect_diagnostics()})
+
     @app.route("/api/link", methods=["POST"])
     def api_link():
         body = request.get_json(silent=True) or {}
