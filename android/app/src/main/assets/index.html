@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RemoteLink">
+  <title>RemoteLink · 手机端</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="15" height="12" rx="2"/><path d="M8 20h5M10.5 16v4M17 9l4 3-4 3"/></svg>
+      </div>
+      <div>
+        <strong>RemoteLink</strong>
+        <span>手机端 · 一键连接电脑</span>
+      </div>
+    </div>
+    <button class="icon-btn" id="btn-help" aria-label="帮助">?</button>
+  </header>
+
+  <main class="app-main">
+    <!-- Scan / paste section -->
+    <section class="card hero-card">
+      <div class="hero-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/><path d="M7 12h10M12 7v10"/></svg>
+      </div>
+      <h1>连接你的电脑</h1>
+      <p>扫描电脑端二维码，或粘贴密钥链接</p>
+
+      <button class="btn btn-primary btn-scan" id="btn-scan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+        扫描二维码
+      </button>
+
+      <div class="divider"><span>或</span></div>
+
+      <label class="paste-label">粘贴密钥链接</label>
+      <div class="paste-row">
+        <input type="text" id="link-input" placeholder="remotelink://p/..." autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="btn-paste" id="btn-paste" title="从剪贴板粘贴">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/></svg>
+        </button>
+      </div>
+      <button class="btn btn-outline btn-block" id="btn-parse">解析链接</button>
+    </section>
+
+    <!-- Result section -->
+    <section class="card result-card" id="result-card" hidden>
+      <div class="result-head">
+        <span class="result-badge">已解析</span>
+        <h2>连接信息</h2>
+      </div>
+      <div class="info-list">
+        <div class="info-row"><span>设备 ID</span><b id="r-id">—</b></div>
+        <div class="info-row"><span>临时密码</span><b id="r-pwd">—</b></div>
+        <div class="info-row"><span>组网 IP</span><b id="r-ip">—</b></div>
+        <div class="info-row"><span>服务器</span><b id="r-mode">—</b></div>
+        <div class="info-row"><span>生成时间</span><b id="r-time">—</b></div>
+      </div>
+      <button class="btn btn-primary btn-connect" id="btn-connect">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        打开 RustDesk 连接
+      </button>
+      <button class="btn btn-outline btn-block" id="btn-import-config">导入服务器配置</button>
+      <div class="result-note" id="result-note"></div>
+    </section>
+
+    <!-- Prereq section -->
+    <section class="card prereq-card">
+      <h3>首次使用准备</h3>
+      <div class="prereq-item">
+        <span class="step">1</span>
+        <div><b>登录 Tailscale</b><small>与电脑使用同一账号，确保在同一组网</small></div>
+        <a href="https://tailscale.com/download/mobile" target="_blank" class="prereq-link">安装 ↗</a>
+      </div>
+      <div class="prereq-item">
+        <span class="step">2</span>
+        <div><b>安装 RustDesk</b><small>用于实际远程控制电脑桌面</small></div>
+        <a href="https://rustdesk.com/zh/" target="_blank" class="prereq-link">安装 ↗</a>
+      </div>
+      <div class="prereq-item">
+        <span class="step">3</span>
+        <div><b>扫描电脑端二维码</b><small>在电脑上运行 RemoteLink 生成密钥链接</small></div>
+      </div>
+    </section>
+
+    <p class="footer-note">🔒 密钥链接包含连接授权，请勿转发给他人</p>
+  </main>
+
+  <!-- Scanner modal -->
+  <div class="scanner" id="scanner" hidden>
+    <video id="scanner-video" playsinline></video>
+    <canvas id="scanner-canvas" hidden></canvas>
+    <div class="scanner-overlay">
+      <div class="scanner-frame">
+        <span class="corner tl"></span><span class="corner tr"></span>
+        <span class="corner bl"></span><span class="corner br"></span>
+        <div class="scan-line"></div>
+      </div>
+      <p>将二维码放入框内</p>
+      <button class="btn btn-ghost-light" id="btn-close-scanner">取消</button>
+    </div>
+  </div>
+
+  <!-- Help modal -->
+  <div class="modal" id="help-modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-dialog">
+      <div class="modal-head"><h2>使用帮助</h2><button class="icon-btn" data-close>×</button></div>
+      <div class="modal-body">
+        <h4>如何连接电脑？</h4>
+        <p>1. 在电脑上运行 RemoteLink，点击"生成密钥链接"<br>
+           2. 用本 App 扫描二维码，或复制电脑显示的链接粘贴到这里<br>
+           3. 点击"打开 RustDesk 连接"，即可远程控制电脑</p>
+        <h4>连接失败怎么办？</h4>
+        <p>• 确认手机 Tailscale 已登录并与电脑同一账号<br>
+           • 确认电脑 RustDesk 正在运行<br>
+           • 若电脑用自建服务器，先点"导入服务器配置"</p>
+        <h4>安全说明</h4>
+        <p>密钥链接等同于远程控制授权，包含临时密码。链接仅你持有，用完可在电脑端更换密码使其失效。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="js/jsQR.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

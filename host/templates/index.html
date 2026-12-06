@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RemoteLink · 一键远程链接</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="15" height="12" rx="2"/>
+          <path d="M8 20h5M10.5 16v4M17 9l4 3-4 3"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong>RemoteLink</strong>
+        <span>RustDesk × Tailscale</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="theme-switch" role="group" aria-label="主题切换">
+        <button data-theme-value="light" title="浅色">☀</button>
+        <button data-theme-value="dark" title="深色">☾</button>
+        <button data-theme-value="system" class="active" title="跟随系统">◐</button>
+      </div>
+      <button class="btn btn-ghost" id="btn-settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.7 1.7 0 008 19.4a1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H2a2 2 0 110-4h.1A1.7 1.7 0 004.6 8a1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V2a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H22a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+        设置
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow"><span class="dot"></span> 安全 · 私密 · 一键连接</div>
+      <h1>你的专属<span class="gradient">远程密钥</span></h1>
+      <p class="subtitle">打开即生成连接密钥。手机扫码或打开链接，即可远程控制这台电脑。</p>
+    </section>
+
+    <section class="status-grid">
+      <article class="card status-card" id="card-rustdesk">
+        <div class="card-head">
+          <span class="icon icon-rd">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+          </span>
+          <div>
+            <h3>RustDesk</h3>
+            <small>远程控制引擎</small>
+          </div>
+          <span class="badge" id="badge-rd">检测中</span>
+        </div>
+        <div class="card-body">
+          <div class="kv"><span>设备 ID</span><b id="rd-id">—</b></div>
+          <div class="kv"><span>状态</span><b id="rd-msg">检测中…</b></div>
+        </div>
+      </article>
+
+      <article class="card status-card" id="card-tailscale">
+        <div class="card-head">
+          <span class="icon icon-ts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a5 5 0 00-5 5v2a5 5 0 0010 0V7a5 5 0 00-5-5z"/><path d="M5 12v3a7 7 0 0014 0v-3"/></svg>
+          </span>
+          <div>
+            <h3>Tailscale</h3>
+            <small>加密组网通道</small>
+          </div>
+          <span class="badge" id="badge-ts">检测中</span>
+        </div>
+        <div class="card-body">
+          <div class="kv"><span>组网 IP</span><b id="ts-ip">—</b></div>
+          <div class="kv"><span>状态</span><b id="ts-msg">检测中…</b></div>
+        </div>
+        <button class="btn btn-outline btn-sm" id="btn-ts-up">连接 Tailscale</button>
+      </article>
+    </section>
+
+    <section class="card link-card">
+      <div class="link-card-head">
+        <div>
+          <h2>连接密钥</h2>
+          <p id="link-hint">点击下方按钮生成一次性密钥链接</p>
+        </div>
+        <span class="security-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+          端到端加密
+        </span>
+      </div>
+
+      <div class="link-content">
+        <div class="qr-wrap" id="qr-wrap">
+          <div class="qr-placeholder" id="qr-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/></svg>
+            <span>等待生成</span>
+          </div>
+          <img id="qr-img" alt="连接二维码" hidden>
+        </div>
+        <div class="link-details">
+          <div class="field">
+            <label>连接链接</label>
+            <div class="copy-row">
+              <input id="link-direct" readonly placeholder="—">
+              <button class="btn-copy" data-copy="link-direct" title="复制">复制</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>服务器配置链接 <small>（自建服务器时先导入）</small></label>
+            <div class="copy-row">
+              <input id="link-config" readonly placeholder="—">
+              <button class="btn-copy" data-copy="link-config" title="复制">复制</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>临时密码</label>
+            <div class="copy-row">
+              <input id="link-password" readonly placeholder="—">
+              <button class="btn-copy" data-copy="link-password" title="复制">复制</button>
+            </div>
+          </div>
+          <div class="link-actions">
+            <button class="btn btn-primary" id="btn-generate">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/></svg>
+              生成密钥链接
+            </button>
+            <button class="btn btn-outline" id="btn-rotate">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+              更换密码
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card peers-card" id="peers-card" hidden>
+      <div class="card-head"><h3>Tailnet 设备</h3><span class="badge" id="peers-count">0</span></div>
+      <div id="peers-list" class="peers-list"></div>
+    </section>
+
+    <footer class="footer">
+      <span>RemoteLink v{{ version }} · 数据仅在您的设备间传输</span>
+      <a href="/decode" target="_blank">打开链接解码器 ↗</a>
+    </footer>
+  </main>
+
+  <!-- Settings modal -->
+  <div class="modal" id="settings-modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2>设置</h2>
+        <button class="icon-btn" data-close aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <h4>Tailscale</h4>
+        <label class="form-label">Auth Key <small>在 tailscale.com/admin/settings/keys 生成</small></label>
+        <input type="password" id="cfg-authkey" placeholder="tskey-auth-...（留空则保留已保存的密钥）">
+        <label class="form-label">设备名前缀</label>
+        <input type="text" id="cfg-prefix" placeholder="rl-">
+        <label class="checkbox"><input type="checkbox" id="cfg-accept-dns"> 接受 Tailscale DNS</label>
+
+        <h4>RustDesk</h4>
+        <label class="form-label">可执行文件位置（留空自动检测）</label>
+        <input type="text" id="cfg-exe" placeholder="C:\Program Files\RustDesk\rustdesk.exe">
+        <label class="form-label">服务器模式</label>
+        <select id="cfg-mode">
+          <option value="official">官方服务器（开箱即用）</option>
+          <option value="custom">自建服务器（隐私保护）</option>
+        </select>
+        <div id="custom-server-fields" hidden>
+          <label class="form-label">ID 服务器 (host)</label>
+          <input type="text" id="cfg-host" placeholder="your-server.com:21116">
+          <label class="form-label">中继服务器 (relay)</label>
+          <input type="text" id="cfg-relay" placeholder="your-server.com:21117">
+          <label class="form-label">API 服务器</label>
+          <input type="text" id="cfg-api" placeholder="your-server.com:21114">
+          <label class="form-label">密钥 (key)</label>
+          <input type="text" id="cfg-key" placeholder="可选">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" id="btn-apply-config">应用到 RustDesk</button>
+        <button class="btn btn-primary" id="btn-save-config">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

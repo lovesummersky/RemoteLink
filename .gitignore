@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+
+# Build outputs
+dist/
+build/dist/
+*.spec.bak
+*.apk
+*.apk.idsig
+*.exe
+*.zip
+
+# Android build & local secrets
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/remotelink.jks
+android/*.jks
+android/*.keystore
+*.idsig
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Runtime config
+config.json
+config.json.tmp

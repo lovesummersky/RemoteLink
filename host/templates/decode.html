@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RemoteLink · 链接解码器</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    .decode-wrap { max-width: 620px; margin: 0 auto; }
+    .decode-output { margin-top: 18px; padding: 18px; border-radius: 14px; background: var(--bg-soft); border: 1px solid var(--border); }
+    .decode-output .kv b { font-family: monospace; font-size: 12px; }
+    .big-connect {
+      display: block; width: 100%; margin-top: 20px; padding: 18px; border-radius: 16px;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4); color: #fff; text-align: center;
+      font-size: 16px; font-weight: 700; text-decoration: none; box-shadow: 0 12px 30px rgba(79,70,229,0.35);
+      transition: transform 0.25s ease;
+    }
+    .big-connect:hover { transform: translateY(-2px); }
+    textarea { width: 100%; min-height: 90px; padding: 14px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg-soft); color: var(--text); font-size: 13px; outline: none; resize: vertical; }
+    textarea:focus { border-color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="15" height="12" rx="2"/><path d="M8 20h5M10.5 16v4M17 9l4 3-4 3"/></svg>
+      </div>
+      <div class="brand-text"><strong>RemoteLink</strong><span>链接解码器</span></div>
+    </div>
+    <a class="btn btn-ghost" href="/">← 返回控制台</a>
+  </header>
+
+  <main class="container decode-wrap">
+    <section class="hero">
+      <div class="eyebrow"><span class="dot"></span> 手机端使用</div>
+      <h1>粘贴<span class="gradient">密钥链接</span></h1>
+      <p class="subtitle">粘贴 RemoteLink 生成的 remotelink:// 链接，一键跳转到 RustDesk 连接。</p>
+    </section>
+
+    <section class="card" style="padding:24px">
+      <label class="form-label">密钥链接</label>
+      <textarea id="link-input" placeholder="remotelink://p/..."></textarea>
+      <div style="margin-top:14px;display:flex;gap:10px">
+        <button class="btn btn-primary" id="btn-decode">解析链接</button>
+        <button class="btn btn-outline" id="btn-fill">从剪贴板粘贴</button>
+      </div>
+      <div class="decode-output" id="decode-output" hidden></div>
+    </section>
+  </main>
+  <div class="toast" id="toast" hidden></div>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const toastEl = $('toast');
+    function toast(msg, type='') {
+      toastEl.textContent = msg; toastEl.className = 'toast show ' + type;
+      setTimeout(() => { toastEl.className = 'toast'; }, 2500);
+    }
+    async function decode() {
+      const link = $('link-input').value.trim();
+      if (!link) { toast('请先粘贴链接'); return; }
+      try {
+        const res = await fetch('/api/decode', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ link }) });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        const p = data.data;
+        const box = $('decode-output');
+        box.hidden = false;
+        box.innerHTML = `
+          <div class="kv"><span>设备 ID</span><b>${p.id}</b></div>
+          <div class="kv"><span>组网 IP</span><b>${p.ts || '—'}</b></div>
+          <div class="kv"><span>服务器模式</span><b>${p.mode === 'custom' ? '自建' : '官方'}</b></div>
+          <div class="kv"><span>生成时间</span><b>${p.iat}</b></div>
+          <div class="kv"><span>临时密码</span><b>${p.pwd}</b></div>
+          <a class="big-connect" href="rustdesk://${p.id}?password=${encodeURIComponent(p.pwd)}">在 RustDesk 中打开并连接 →</a>
+          ${p.cfg ? `<a class="btn btn-outline" style="display:block;margin-top:10px;width:100%" href="rustdesk://config/${p.cfg}">导入服务器配置</a>` : ''}
+        `;
+        toast('解析成功', 'success');
+      } catch (e) { toast(e.message, 'error'); }
+    }
+    $('btn-decode').addEventListener('click', decode);
+    $('btn-fill').addEventListener('click', async () => {
+      try { $('link-input').value = await navigator.clipboard.readText(); toast('已粘贴'); }
+      catch (e) { toast('无法访问剪贴板，请长按输入框手动粘贴'); }
+    });
+    // theme
+    let saved = 'system'; try { saved = localStorage.getItem('rl-theme') || 'system'; } catch(e){}
+    document.documentElement.setAttribute('data-theme', saved === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : saved);
+  </script>
+</body>
+</html>

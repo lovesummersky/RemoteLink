@@ -1,0 +1,28 @@
+{
+  "app": {
+    "port": 8765,
+    "theme": "system",
+    "refresh_interval": 5,
+    "language": "zh"
+  },
+  "tailscale": {
+    "auth_key": "tskey-auth-xxxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx",
+    "enabled": true,
+    "hostname_prefix": "rl-",
+    "accept_dns": false
+  },
+  "rustdesk": {
+    "exe_path": "",
+    "server_mode": "custom",
+    "id_server": "rd.example.com:21116",
+    "relay_server": "rd.example.com:21117",
+    "api_server": "rd.example.com:21114",
+    "server_key": "your-secret-key",
+    "password": "",
+    "id": ""
+  },
+  "security": {
+    "password_length": 10,
+    "link_expiry_minutes": 0
+  }
+}
