@@ -29,15 +29,20 @@ jobs:
       - name: Build single-file EXE
         run: pyinstaller build\RemoteLink.spec --noconfirm --clean
 
-      - name: Verify EXE exists
+      - name: Build all-in-one installer (embeds main EXE)
+        run: pyinstaller build\Installer.spec --noconfirm --clean
+
+      - name: Verify EXEs exist
         run: |
           if (-not (Test-Path "dist\RemoteLink.exe")) { throw "EXE not found" }
-          Get-Item "dist\RemoteLink.exe" | Select-Object Name, Length
+          if (-not (Test-Path "dist\RemoteLink-一键安装.exe")) { throw "Installer not found" }
+          Get-Item "dist\RemoteLink.exe","dist\RemoteLink-一键安装.exe" | Select-Object Name, Length
 
       - name: Package portable bundle
         run: |
           New-Item -ItemType Directory -Force -Path release | Out-Null
           Copy-Item "dist\RemoteLink.exe" "release\RemoteLink.exe"
+          Copy-Item "dist\RemoteLink-一键安装.exe" "release\RemoteLink-一键安装.exe"
           Copy-Item "README.md" "release\README.md"
           Copy-Item "启动说明.txt" "release\启动说明.txt" -ErrorAction SilentlyContinue
           Compress-Archive -Path "release\*" -DestinationPath "RemoteLink-Windows.zip"
@@ -48,6 +53,7 @@ jobs:
           name: RemoteLink-Windows
           path: |
             dist/RemoteLink.exe
+            dist/RemoteLink-一键安装.exe
             RemoteLink-Windows.zip
 
       - name: Create GitHub Release
@@ -56,6 +62,7 @@ jobs:
         with:
           files: |
             dist/RemoteLink.exe
+            dist/RemoteLink-一键安装.exe
             RemoteLink-Windows.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

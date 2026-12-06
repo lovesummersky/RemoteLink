@@ -37,10 +37,20 @@ if %errorlevel% neq 0 (
 )
 
 echo.
-echo [3/3] 完成！
+echo [3/4] 打包一键安装器（内嵌主程序）...
+%PY% -m PyInstaller build\Installer.spec --noconfirm --clean
+if %errorlevel% neq 0 (
+  echo [警告] 安装器打包失败，但主程序 dist\RemoteLink.exe 可正常使用
+)
+
 echo.
-echo 可执行文件位置： dist\RemoteLink.exe
-echo 双击即可运行，无需安装 Python。
+echo [4/4] 完成！
+echo.
+echo 可执行文件位置：
+echo   dist\RemoteLink.exe          - 主程序（单独使用）
+echo   dist\RemoteLink-一键安装.exe  - 一键安装器（自动装 RustDesk + Tailscale 并启动）
+echo.
+echo 双击"一键安装.exe"即可装好全部组件，无需安装 Python。
 echo.
 explorer dist
 pause
